@@ -49,8 +49,6 @@ def main():
     message = chat.choices[0].message
 
     if hasattr(message, 'tool_calls') and message.tool_calls:
-
-        print('does')
         # get the first tool call 
         tool_call = message.tool_calls[0]
 
@@ -67,12 +65,6 @@ def main():
             print(f.read(), end='')
     else:
         print(message.content)
-
-    # # You can use print statements as follows for debugging, they'll be visible when running tests.
-    # print("Logs from your program will appear here!", file=sys.stderr)
-
-    # # TODO: Uncomment the following line to pass the first stage
-    # print(chat.choices[0].message.content)
 
 
 if __name__ == "__main__":
