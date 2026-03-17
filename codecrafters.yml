@@ -8,4 +8,4 @@ debug: false
 # on Codecrafters.
 #
 # Available versions: python-3.14
-buildpack: python-3.13.4
+buildpack: python-3.14
