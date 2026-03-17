@@ -56,7 +56,7 @@ def main():
         fun_name = tool_call.function.name
 
         # parse arguments as json file
-        arguments = json.load(tool_call.function.arguments)
+        arguments = json.loads(tool_call.function.arguments)
 
         # get file path
         path = arguments['file_path']
