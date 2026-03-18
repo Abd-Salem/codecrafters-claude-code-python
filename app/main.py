@@ -110,7 +110,7 @@ def main():
                 if fun_name == 'Read':
                     # excecute Read tool
                     path = args_dict['file_path']
-                    with open(path, 'w') as f:
+                    with open(path, 'r') as f:
                         content = f.read()
                     
                     # update message
