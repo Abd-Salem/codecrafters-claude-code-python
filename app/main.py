@@ -63,6 +63,7 @@ def main():
         if hasattr(message, 'tool_calls') and message.tool_calls:
             # all tool calls data
             tool_calls_data = []
+            tool_calls_result = []
 
             # loop over recieved tool calls
             for tool_call in message.tool_calls:
@@ -78,7 +79,7 @@ def main():
                         content = f.read()
 
                 # update message
-                messages.append({
+                tool_calls_result.append({
                     'role' : 'tool',
                     'tool_call_id' : tool_call_id,
                     'content' : content
@@ -94,6 +95,8 @@ def main():
                     }
                 })
             ass_message['tool_calls'] = tool_calls_data
+            messages.append(ass_message)
+            message.append(tool_calls_result)
                 
         else:
              print(message.content)
