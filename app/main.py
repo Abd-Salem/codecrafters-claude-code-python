@@ -18,6 +18,9 @@ def main():
         raise RuntimeError("OPENROUTER_API_KEY is not set")
 
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
+
+
+    messages = [{"role": "user", "content": args.p}]
     
     # loop until complete
     while True:
@@ -25,7 +28,7 @@ def main():
         # send request and recieve request
         chat = client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
-            messages=[{"role": "user", "content": args.p}],
+            messages=messages,
             tools = [
                     {
                         'type': 'function',
@@ -75,7 +78,7 @@ def main():
                         content = f.read()
 
                 # update message
-                message.append({
+                messages.append({
                     'role' : 'user',
                     'tool_call_id' : tool_call_id,
                     'content' : content
