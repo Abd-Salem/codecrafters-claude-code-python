@@ -28,6 +28,23 @@ def main():
             model="anthropic/claude-haiku-4.5",
             messages=messages,
             tools = [
+                    {
+                        'type': 'function',
+                        'function':  {
+                            'name': 'Read',
+                            'description': 'Read and return the content of the file',
+                            'parameters': {
+                                'type': 'object',
+                                'properties': {
+                                    'file_path': {
+                                        'type': 'string',
+                                        'description': 'The path to the file to read'
+                                        }
+                                    },
+                                'required': ['file_path']
+                            }
+                        }
+                    },
                         {
                         "type": "function",
                         "function": {
@@ -55,7 +72,7 @@ def main():
         if not chat.choices or len(chat.choices) == 0:
             raise RuntimeError("no choices in response")
         
-        message = chat.choices[0].message
+        message = chat.choices[1].message
 
         # assistant message dict
         ass_message = {'role':'assistant', 'content':message.content}
@@ -90,19 +107,30 @@ def main():
                 # arguments as dict type 
                 args_dict = json.loads(tool_call.function.arguments)
 
-                if fun_name == 'Write':
+                if fun_name == 'Read':
                     # excecute Read tool
                     path = args_dict['file_path']
-                    os.makedirs(path, exist_ok=True)
                     with open(path, 'w') as f:
-                        json.loads(message.content, f, intend=4)
+                        content = f.read()
+                    
+                    # update message
+                    messages.append({
+                        'role' : 'tool',
+                        'tool_call_id' : tool_call_id,
+                        'content' : content
+                        })
 
-                # update message
-                messages.append({
-                    'role' : 'tool',
-                    'tool_call_id' : tool_call_id,
-                    'content' : message.content
-                })
+                elif fun_name == 'Write':
+                    path = args_dict['file_path']
+                    content = args_dict['content']
+                    os.makedirs(os.path.dirname(path), exist_ok=True)
+                    with open(path, 'w') as f:
+                        f.write(content)
+                    messages.append({
+                        'role' : 'tool',
+                        'tool_call_id': tool_call.id,
+                        'content' : f'Written in {path}'
+                    })    
                 
         else:
              print(message.content)
