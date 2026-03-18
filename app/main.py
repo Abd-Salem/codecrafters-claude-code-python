@@ -93,7 +93,7 @@ def main():
 
                 # update message
                 messages.append({
-                    'role' : 'user',
+                    'role' : 'tool',
                     'tool_call_id' : tool_call_id,
                     'content' : content
                 })
