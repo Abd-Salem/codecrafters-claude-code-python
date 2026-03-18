@@ -154,11 +154,11 @@ def main():
                     })   
                 elif fun_name == 'Bach': 
                     cmd = args_dict['command']
-                    result = subprocess.run(cmd, shell=True, capture_out=True, text=True)
+                    result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
                     messages.append({
                         'role' : 'tool',
                         'tool_call_id' : tool_call.id,
-                        'content' : result
+                        'content' : result.stdout if result.returncode == 0 else result.stderr
                     })
         else:
              print(message.content)
