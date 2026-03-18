@@ -63,7 +63,7 @@ def main():
                 'id' : tool_call.id,
                 'type' : tool_call.type,
                 'function' : {
-                    'name' : tool_call.function_name,
+                    'name' : tool_call.function.name,
                     'arguments' : tool_call.function.arguments
                 }
             } for tool_call in message.tool_calls]
