@@ -69,6 +69,7 @@ def main():
             } for tool_call in message.tool_calls]
             
             ass_message['tool_calls'] = tool_calls_data
+            messages.append(ass_message)
 
 
         # check for tool calls
