@@ -28,23 +28,27 @@ def main():
             model="anthropic/claude-haiku-4.5",
             messages=messages,
             tools = [
-                    {
-                        'type': 'function',
-                        'function':  {
-                            'name': 'Read',
-                            'description': 'Read and return the content of the file',
-                            'parameters': {
-                                'type': 'object',
-                                'properties': {
-                                    'file_path': {
-                                        'type': 'string',
-                                        'description': 'The path to the file to read'
-                                        }
-                                    },
-                                'required': ['file_path']
+                        {
+                        "type": "function",
+                        "function": {
+                            "name": "Write",
+                            "description": "Write content to a file",
+                            "parameters": {
+                            "type": "object",
+                            "required": ["file_path", "content"],
+                            "properties": {
+                                "file_path": {
+                                "type": "string",
+                                "description": "The path of the file to write to"
+                                },
+                                "content": {
+                                "type": "string",
+                                "description": "The content to write to the file"
+                                }
+                            }
                             }
                         }
-                    }
+                        }
                 ]
         )
 
@@ -86,17 +90,18 @@ def main():
                 # arguments as dict type 
                 args_dict = json.loads(tool_call.function.arguments)
 
-                if fun_name == 'Read':
+                if fun_name == 'Write':
                     # excecute Read tool
                     path = args_dict['file_path']
-                    with open(path, 'r') as f:
-                        content = f.read()
+                    os.makedirs(path, exist_ok=True)
+                    with open(path, 'w') as f:
+                        json.loads(message.content, f, intend=4)
 
                 # update message
                 messages.append({
                     'role' : 'tool',
                     'tool_call_id' : tool_call_id,
-                    'content' : content
+                    'content' : message.content
                 })
                 
         else:
