@@ -18,53 +18,83 @@ def main():
         raise RuntimeError("OPENROUTER_API_KEY is not set")
 
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
+    
+    # loop until complete
+    while True:
 
-    chat = client.chat.completions.create(
-        model="anthropic/claude-haiku-4.5",
-        messages=[{"role": "user", "content": args.p}],
-        tools = [
-                 {
-                    'type': 'function',
-                    'function':  {
-                        'name': 'Read',
-                        'description': 'Read and return the content of the file',
-                        'parameters': {
-                            'type': 'object',
-                            'properties': {
-                                'file_path': {
-                                    'type': 'string',
-                                    'description': 'The path to the file to read'
-                                    }
-                                },
-                            'required': ['file_path']
+        # send request and recieve request
+        chat = client.chat.completions.create(
+            model="anthropic/claude-haiku-4.5",
+            messages=[{"role": "user", "content": args.p}],
+            tools = [
+                    {
+                        'type': 'function',
+                        'function':  {
+                            'name': 'Read',
+                            'description': 'Read and return the content of the file',
+                            'parameters': {
+                                'type': 'object',
+                                'properties': {
+                                    'file_path': {
+                                        'type': 'string',
+                                        'description': 'The path to the file to read'
+                                        }
+                                    },
+                                'required': ['file_path']
+                            }
                         }
                     }
-                }
-            ]
-    )
+                ]
+        )
 
-    if not chat.choices or len(chat.choices) == 0:
-        raise RuntimeError("no choices in response")
-    
-    message = chat.choices[0].message
+        if not chat.choices or len(chat.choices) == 0:
+            raise RuntimeError("no choices in response")
+        
+        message = client.choices[0].message
 
-    if hasattr(message, 'tool_calls') and message.tool_calls:
-        # get the first tool call 
-        tool_call = message.tool_calls[0]
+        # assistant messages dict
+        ass_message = {'role':'assistant', 'content':message.content}
 
-        # get function name
-        fun_name = tool_call.function.name
 
-        # parse arguments as json file
-        arguments = json.loads(tool_call.function.arguments)
+        # check for tool calls
+        if hasattr(message, 'tool_calls') and message.tool_calls:
+            # all tool calls data
+            tool_calls_data = []
 
-        # get file path
-        path = arguments['file_path']
+            # loop over recieved tool calls
+            for tool_call in message.tool_calls:
 
-        with open(path, 'r') as f:
-            print(f.read(), end='')
-    else:
-        print(message.content)
+                fun_name = tool_call.function.name  # get function name
+                tool_call_id = tool_call.id # get id of tool call
+                args_dict = json.loads(tool_call.function.arguments) # arguments as dict type 
+
+                if fun_name == 'Read':
+                    # excecute Read tool
+                    path = args_dict['file_path']
+                    with open(path, 'r') as f:
+                        content = f.read()
+
+                # update message
+                message.append({
+                    'role' : 'user',
+                    'tool_call_id' : tool_call_id,
+                    'content' : content
+                })
+
+                # add tool call data
+                tool_calls_data.append({
+                    'tool_id' : tool_call.id,
+                    'type' : tool_call.type,
+                    'function' : {
+                        'name' : tool_call.function.name,
+                        'arguments' : tool_call.function.arguments
+                    }
+                })
+            ass_message['tool_calls'] = tool_calls_data
+                
+        else:
+             print(message.content)
+             break
 
 
 if __name__ == "__main__":
