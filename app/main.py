@@ -96,7 +96,7 @@ def main():
                 })
             ass_message['tool_calls'] = tool_calls_data
             messages.append(ass_message)
-            message.append(tool_calls_result)
+            messages.append(tool_calls_result)
                 
         else:
              print(message.content)
