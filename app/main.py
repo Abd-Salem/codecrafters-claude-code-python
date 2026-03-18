@@ -60,7 +60,7 @@ def main():
         if hasattr(message, 'tool_calls') and message.tool_calls:
             # list of data
             tool_calls_data = [{
-                'id' : tool_call_id,
+                'id' : tool_call.id,
                 'type' : tool_call.type,
                 'function' : {
                     'name' : tool_call.function_name,
