@@ -152,13 +152,15 @@ def main():
                         'tool_call_id': tool_call.id,
                         'content' : f'Written in {path}'
                     })   
-                elif fun_name == 'Bach': 
+                elif fun_name == 'Bash': 
                     cmd = args_dict['command']
-                    result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+                    result = subprocess.run(cmd, shell=True, capture_output=True,
+                                             text=True,  cwd=os.path.dirname(os.path.abspath(__file__)))
+                    output = result.stdout + result.stderr
                     messages.append({
                         'role' : 'tool',
                         'tool_call_id' : tool_call.id,
-                        'content' : result.stdout if result.returncode == 0 else result.stderr
+                        'content' : output if output else 'Command executed successfully'
                     })
         else:
              print(message.content)
