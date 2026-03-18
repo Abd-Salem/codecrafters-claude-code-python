@@ -72,7 +72,7 @@ def main():
         if not chat.choices or len(chat.choices) == 0:
             raise RuntimeError("no choices in response")
         
-        message = chat.choices[1].message
+        message = chat.choices[0].message
 
         # assistant message dict
         ass_message = {'role':'assistant', 'content':message.content}
@@ -121,11 +121,14 @@ def main():
                         })
 
                 elif fun_name == 'Write':
+                    # get file path
                     path = args_dict['file_path']
-                    content = args_dict['content']
-                    os.makedirs(os.path.dirname(path), exist_ok=True)
+                    content = args_dict['content']     # get content
+                    os.makedirs(os.path.dirname(path), exist_ok=True)   # create dir if not exist
                     with open(path, 'w') as f:
-                        f.write(content)
+                        f.write(content)    # write content
+
+                        # update messages
                     messages.append({
                         'role' : 'tool',
                         'tool_call_id': tool_call.id,
