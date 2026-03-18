@@ -157,8 +157,8 @@ def main():
                     result = subprocess.run(cmd, shell=True, capture_out=True, text=True)
                     messages.append({
                         'role' : 'tool',
-                        'tool_call_id' : tool_call_id,
-                        'content' : result.stdout if result.returncode == 0 else result.stderr
+                        'tool_call_id' : tool_call.id,
+                        'content' : result
                     })
         else:
              print(message.content)
