@@ -19,12 +19,10 @@ def main():
 
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
 
-
     messages = [{"role": "user", "content": args.p}]
     
     # loop until complete
     while True:
-
         # send request and recieve request
         chat = client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
@@ -55,21 +53,37 @@ def main():
         
         message = chat.choices[0].message
 
-        # assistant messages dict
+        # assistant message dict
         ass_message = {'role':'assistant', 'content':message.content}
+
+        # check for tool calls
+        if hasattr(message, 'tool_calls') and message.tool_calls:
+            # list of data
+            tool_calls_data = [{
+                'tool_id' : tool_call_id,
+                'type' : tool_call.type,
+                'function' : {
+                    'name' : tool_call.function_name,
+                    'arguments' : tool_call.function.arguments
+                }
+            } for tool_call in message.tool_calls]
+            
+            ass_message['tool_calls'] = tool_calls_data
 
 
         # check for tool calls
         if hasattr(message, 'tool_calls') and message.tool_calls:
-            # all tool calls data
-            tool_calls_data = []
-
             # loop over recieved tool calls
             for tool_call in message.tool_calls:
 
-                fun_name = tool_call.function.name  # get function name
-                tool_call_id = tool_call.id # get id of tool call
-                args_dict = json.loads(tool_call.function.arguments) # arguments as dict type 
+                # get function name
+                fun_name = tool_call.function.name
+
+                # get id of tool call
+                tool_call_id = tool_call.id
+
+                # arguments as dict type 
+                args_dict = json.loads(tool_call.function.arguments)
 
                 if fun_name == 'Read':
                     # excecute Read tool
@@ -79,22 +93,10 @@ def main():
 
                 # update message
                 messages.append({
-                    'role' : 'tool',
+                    'role' : 'user',
                     'tool_call_id' : tool_call_id,
                     'content' : content
                 })
-
-                # add tool call data
-                tool_calls_data.append({
-                    'id' : tool_call.id,
-                    'type' : tool_call.type,
-                    'function' : {
-                        'name' : tool_call.function.name,
-                        'arguments' : tool_call.function.arguments
-                    }
-                })
-            ass_message['tool_calls'] = tool_calls_data
-            messages.append(ass_message)
                 
         else:
              print(message.content)
