@@ -50,7 +50,7 @@ def main():
         if not chat.choices or len(chat.choices) == 0:
             raise RuntimeError("no choices in response")
         
-        message = client.choices[0].message
+        message = chat.choices[0].message
 
         # assistant messages dict
         ass_message = {'role':'assistant', 'content':message.content}
