@@ -155,7 +155,7 @@ def main():
                 elif fun_name == 'Bash': 
                     cmd = args_dict['command']
                     result = subprocess.run(cmd, shell=True, capture_output=True,
-                                             text=True,  cwd=os.path.dirname(os.path.abspath(__file__)))
+                                             text=True)
                     output = result.stdout + result.stderr
                     messages.append({
                         'role' : 'tool',
