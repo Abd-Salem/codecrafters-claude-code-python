@@ -79,14 +79,14 @@ def main():
 
                 # update message
                 messages.append({
-                    'role' : 'user',
+                    'role' : 'tool',
                     'tool_call_id' : tool_call_id,
                     'content' : content
                 })
 
                 # add tool call data
                 tool_calls_data.append({
-                    'tool_id' : tool_call.id,
+                    'id' : tool_call.id,
                     'type' : tool_call.type,
                     'function' : {
                         'name' : tool_call.function.name,
